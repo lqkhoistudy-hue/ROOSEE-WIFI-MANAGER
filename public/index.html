@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROOSEE WiFi - Yêu cầu truy cập</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;font-family:Arial,sans-serif;background:linear-gradient(140deg,#071426,#17415c);color:#edf6ff}
+main{width:100%;max-width:440px}.brand{text-align:center;margin-bottom:22px}.logo{margin:auto auto 12px;width:58px;height:58px;border-radius:17px;background:#12a69a;display:grid;place-items:center;font-size:27px;font-weight:bold}h1{font-size:24px;margin:0}.sub{color:#b6c8da;margin-top:8px;font-size:14px}
+.panel{background:white;color:#1a2b40;border-radius:18px;padding:25px;box-shadow:0 20px 55px #0005}h2{font-size:20px;margin:0 0 8px}.hint{color:#708096;font-size:13px;line-height:1.5;margin:0 0 20px}
+label{display:block;font-size:13px;font-weight:bold;margin:14px 0 7px}input{width:100%;padding:13px;border:1px solid #d7e0e9;border-radius:9px;font-size:15px}
+button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:10px;background:#087f78;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+.msg{display:none;margin-top:15px;padding:12px;border-radius:9px;background:#e8f7f3;color:#12675e;font-size:13px;line-height:1.5}.foot{text-align:center;color:#b7c6d8;font-size:12px;margin-top:17px}
+</style></head>
+<body><main>
+<header class="brand"><div class="logo">R</div><h1>ROOSEE WiFi</h1><div class="sub">Yêu cầu quyền truy cập mạng</div></header>
+<section class="panel"><h2>Xin chào!</h2><p class="hint">Nhập thông tin để gửi yêu cầu sử dụng Wi-Fi. Admin sẽ xem xét yêu cầu của bạn.</p>
+<form id="requestForm">
+<label for="name">Tên người dùng</label><input id="name" maxlength="80" required placeholder="Tên của bạn">
+<label for="device">Tên thiết bị</label><input id="device" maxlength="100" required placeholder="Ví dụ: Điện thoại của tôi">
+<button type="submit">Gửi yêu cầu truy cập</button>
+</form><div class="msg" id="msg" role="status"></div></section>
+<div class="foot">ROOSEE WiFi Manager</div></main>
+<script>
+const deviceId=(()=>{let v=localStorage.getItem("roosee_guest_device");if(!v){v=crypto.randomUUID();localStorage.setItem("roosee_guest_device",v)}return v})();
+document.getElementById("requestForm").addEventListener("submit",async e=>{
+e.preventDefault();const msg=document.getElementById("msg");msg.style.display="block";msg.textContent="Đang gửi yêu cầu...";
+try{const r=await fetch("/api/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:document.getElementById("name").value.trim(),deviceName:document.getElementById("device").value.trim(),deviceId})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Không gửi được yêu cầu.");msg.textContent="Đã gửi yêu cầu thành công. Trạng thái: ĐANG CHỜ ADMIN DUYỆT.";e.target.querySelector("button").disabled=true}
+catch(err){msg.textContent=err.message}
+});
+</script></body></html>
